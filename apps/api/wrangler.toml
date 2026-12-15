@@ -27,12 +27,13 @@ binding = "CACHE" # 代码中经 env.CACHE 访问，保持不变
 # 云端命名空间名用 freeidx-cache（避免与其他项目重名），CI 自动创建/复用
 id = "00000000-0000-0000-0000-000000000000" # TODO: wrangler kv namespace create freeidx-cache 后回填
 
-[[r2_buckets]]
-binding = "FILES"
-bucket_name = "freeidx-files"
-# 建议给桶加一条生命周期规则（CI 会尝试自动配置，见 r2-lifecycle.json / deploy.yml）：
-#   前缀 tmp/ 1 天过期 —— 临时附件的最终兜底（Worker 侧每小时 GC 只删 40 个/轮，受免费层子请求限额约束）
-# 手动等价入口：Dashboard → R2 → freeidx-files → Settings → Object Lifecycle Rules
+# R2 对象存储绑定已移除（本部署未开通 Cloudflare R2）。
+# 影响：附件上传、自定义头像上传、SEO HTML 静态预渲染写入将不可用；
+# 论坛核心功能（发帖/回复/登录/版块/会员）不受影响，代码中相关调用点均有判空容错。
+# 若日后开通 R2，取消下面一段注释并把桶名填对即可恢复：
+# [[r2_buckets]]
+# binding = "FILES"
+# bucket_name = "freeidx-files"
 
 [triggers]
 # §11.1：每 5 分钟档 + 每日凌晨档；§15.3 每小时掉单对账档（T5-7）
